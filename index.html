@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ACUAPONIA | Vida y Sustentabilidad</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Conexión oficial a Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -21,7 +19,7 @@
                     <li><a href="#inicio">Inicio</a></li>
                     <li><a href="#proyecto">El Proyecto</a></li>
                     <li><a href="#peceras">Peceras</a></li>
-                    <li><a href="#adopta" class="btn-nav">Portal Adoptante</a></li>
+                    <li><a href="#adopta" class="btn-nav">Adopta un Pez</a></li>
                 </ul>
             </nav>
         </div>
@@ -42,6 +40,7 @@
             </div>
         </div>
 
+        <!-- Franja conectora -->
         <div class="franja-info">
             <div class="contenedor franja-flex">
                 <strong>Todo está conectado</strong>
@@ -72,7 +71,7 @@
         </div>
     </section>
 
-    <!-- SECCIÓN 2: EL CICLO DE LA VIDA -->
+    <!-- SECCIÓN 2: EL CICLO DE LA VIDA (FONDO AZUL SUAVE) -->
     <section id="como-funciona" class="seccion fondo-azul">
         <div class="contenedor">
             <div class="encabezado-seccion">
@@ -136,18 +135,40 @@
                     </div>
                 </article>
             </div>
+
+            <!-- Sub-bloque: Conocer también es cuidar -->
+            <div class="sub-bloque">
+                <h3>Conocer también es cuidar.</h3>
+                <div class="tarjetas-dobles">
+                    <article class="card-foto">
+                        <img src="https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?auto=format&fit=crop&w=700&q=80" alt="Tortuga en su hábitat">
+                        <div class="card-body">
+                            <h4>El espacio de las tortugas</h4>
+                            <p>Un lugar para descubrir sus hábitos y reconocer sus necesidades: agua limpia, una zona seca y condiciones apropiadas para su bienestar.</p>
+                        </div>
+                    </article>
+                    <article class="card-foto">
+                        <img src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=700&q=80" alt="Peces en pecera">
+                        <div class="card-body">
+                            <h4>Un hogar para los peces</h4>
+                            <p>Las peceras nos enseñan a reconocer comportamientos y a cuidar el agua. La alimentación y la convivencia se ajustan a cada especie.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- SECCIÓN PORTAL DEL ADOPTANTE (CON SUPABASE AUTH Y BASE DE DATOS REAL) -->
+    <!-- BANNER VERDE OSCURO + SECCIÓN ADOPTA UN PEZ (TAREA 5: VISTA PREVIA) -->
     <section id="adopta" class="seccion fondo-crema">
         <div class="contenedor">
+            <!-- Tarjeta verde oscuro -->
             <div class="banner-compromiso">
                 <div class="banner-izq">
                     <span class="etiqueta-clara">ADOPTA UN PEZ</span>
                     <h2>Un nuevo hogar empieza con un compromiso.</h2>
-                    <p>Crea tu cuenta o inicia sesión en el Portal del Adoptante para registrar tu solicitud y consultar su estado cuando vuelvas a entrar.</p>
-                    <a href="#portal-adoptante" class="btn-crema">Ir al Portal ↓</a>
+                    <p>Adoptar es cuidar durante toda su vida. Antes de dar el paso, conversa con el equipo docente y tu familia sobre las necesidades del pez y la posibilidad de recibirlo.</p>
+                    <a href="#formulario-adopcion" class="btn-crema">Quiero informarme ↓</a>
                 </div>
                 <div class="banner-der">
                     <h3>Antes de decir «sí»</h3>
@@ -166,81 +187,67 @@
                 </div>
             </div>
 
-            <div id="portal-adoptante" class="adopcion-grid">
+            <!-- Formulario de interés con vista previa Tarea 5 -->
+            <div id="formulario-adopcion" class="adopcion-grid">
                 <div class="adopcion-info">
-                    <span class="etiqueta">PORTAL DEL ADOPTANTE</span>
-                    <h2>Adopta un pez y da seguimiento a tu solicitud.</h2>
-                    <p>Inicia sesión o regístrate con tu correo para guardar tu solicitud en tu cuenta personal. Solo tú podrás ver tus registros guardados.</p>
+                    <span class="etiqueta">ADOPTA UN PEZ</span>
+                    <h2>Adopta un pez y comparte el cuidado.</h2>
+                    <h4>Antes de enviar tu solicitud</h4>
+                    <p>La adopción es un compromiso responsable. Asegúrate de que puedas ofrecer un espacio adecuado y revisa con tu familia cómo cuidarán al pez a lo largo del tiempo.</p>
                     <ul class="lista-check">
-                        <li>✔ Registro e inicio de sesión seguro</li>
-                        <li>✔ Tus solicitudes se guardan en la nube</li>
-                        <li>✔ Privacidad protegida por usuario</li>
+                        <li>✔ Habla con tu familia sobre el cuidado diario</li>
+                        <li>✔ Confirma que tienes un acuario listo para recibir al pez</li>
+                        <li>✔ Recuerda que la adopción es un compromiso a largo plazo</li>
                     </ul>
                 </div>
 
                 <div class="formulario-card">
-                    <!-- PANTALLA 1: CUANDO NO HA INICIADO SESIÓN -->
-                    <div id="panel-auth">
-                        <h3>Acceso al Portal del Adoptante</h3>
-                        <p style="font-size: 0.9rem; color: #4f635d; margin-bottom: 14px;">Ingresa tu correo y contraseña para entrar o crear una cuenta nueva:</p>
-                        
+                    <div class="banner-desarrollo">
+                        🚧 <strong>Función en desarrollo:</strong> Próximamente podrás crear tu cuenta con Supabase Auth para guardar y consultar el estado de tu adopción. (Por ahora esta es una vista previa y no almacena datos).
+                    </div>
+
+                    <!-- Vista previa de inicio de sesión / estado -->
+                    <div class="vista-previa-cuenta">
+                        <h4>Vista previa: Portal del Adoptante</h4>
+                        <p>Cuando esta función esté activa, aquí podrás iniciar sesión con tu correo para ver tu solicitud:</p>
+                        <div class="estado-ejemplo">
+                            <span>👤 Usuario: <em>estudiante@correo.edu.mx</em></span>
+                            <span class="badge-estado">Estado: En revisión</span>
+                        </div>
+                    </div>
+
+                    <hr class="separador-form">
+
+                    <form onsubmit="enviarSolicitud(event)">
+                        <h3>Formulario de interés (Vista previa)</h3>
+                        <label>Nombre completo *</label>
+                        <input type="text" placeholder="Escribe tu nombre completo" required>
+
                         <label>Correo electrónico *</label>
-                        <input type="email" id="auth-email" placeholder="alumno@ejemplo.com" required>
+                        <input type="email" placeholder="nombre@correo.edu.mx" required>
 
-                        <label>Contraseña (mínimo 6 caracteres) *</label>
-                        <input type="password" id="auth-password" placeholder="••••••" required>
+                        <label>Nivel educativo *</label>
+                        <select required>
+                            <option value="">Selecciona tu nivel educativo</option>
+                            <option value="Kínder">Kínder</option>
+                            <option value="Primaria">Primaria</option>
+                            <option value="Secundaria">Secundaria</option>
+                            <option value="Bachillerato">Bachillerato</option>
+                        </select>
 
-                        <div class="botones-auth">
-                            <button type="button" onclick="iniciarSesion()" class="btn-verde">Entrar</button>
-                            <button type="button" onclick="registrarse()" class="btn-secundario">Registrarse</button>
-                        </div>
-                        <p id="mensaje-auth" class="mensaje-estado"></p>
-                    </div>
+                        <label>Especie de preferencia (Opcional)</label>
+                        <select>
+                            <option value="">Sin preferencia</option>
+                            <option value="Pez Cebra">Pez Cebra</option>
+                            <option value="Pez Guppy">Pez Guppy</option>
+                        </select>
 
-                    <!-- PANTALLA 2: CUANDO YA INICIÓ SESIÓN -->
-                    <div id="panel-usuario" style="display: none;">
-                        <div class="barra-sesion">
-                            <span>👤 <strong id="correo-activo"></strong></span>
-                            <button type="button" onclick="cerrarSesion()" class="btn-salir">Cerrar sesión</button>
-                        </div>
+                        <label>Propósito de adopción *</label>
+                        <textarea rows="3" placeholder="Cuéntanos por qué quieres adoptar un pez y cómo planeas cuidarlo" required></textarea>
 
-                        <hr class="separador-form">
-
-                        <form onsubmit="guardarSolicitud(event)">
-                            <h3>Nueva solicitud de adopción</h3>
-                            <label>Nombre completo *</label>
-                            <input type="text" id="input-nombre" placeholder="Tu nombre completo" required>
-
-                            <label>Nivel educativo *</label>
-                            <select id="input-nivel" required>
-                                <option value="">Selecciona tu nivel</option>
-                                <option value="Kínder">Kínder</option>
-                                <option value="Primaria">Primaria</option>
-                                <option value="Secundaria">Secundaria</option>
-                                <option value="Bachillerato">Bachillerato</option>
-                            </select>
-
-                            <label>Especie de preferencia (Opcional)</label>
-                            <select id="input-especie">
-                                <option value="Sin preferencia">Sin preferencia</option>
-                                <option value="Pez Cebra">Pez Cebra</option>
-                                <option value="Pez Guppy">Pez Guppy</option>
-                            </select>
-
-                            <label>Propósito de adopción *</label>
-                            <textarea id="input-proposito" rows="2" placeholder="¿Por qué quieres adoptar un pez?" required></textarea>
-
-                            <button type="submit" class="btn-verde">Guardar solicitud →</button>
-                            <p id="mensaje-guardado" class="mensaje-estado"></p>
-                        </form>
-
-                        <hr class="separador-form">
-
-                        <h3>Mis solicitudes guardadas</h3>
-                        <div id="lista-solicitudes" class="lista-registros">
-                            <p style="font-size: 0.85rem; color: #6a7d77;">Cargando registros...</p>
-                        </div>
-                    </div>
+                        <button type="submit" class="btn-verde">Simular envío (Vista previa) →</button>
+                        <p id="mensaje-exito" class="mensaje-oculto">ℹ️ Vista previa: En la siguiente etapa estos datos se guardarán en tu cuenta.</p>
+                    </form>
                 </div>
             </div>
         </div>
@@ -250,129 +257,15 @@
     <footer>
         <div class="contenedor">
             <p><strong>🌿 ACUAPONIA</strong> — Proyecto Escolar de Vida y Sustentabilidad</p>
-            <p>Desarrollado por: <strong>María José Peregrina</strong> | Programación B5B</p>
+            <p>Desarrollado por: <strong>[Tu Nombre Completo]</strong> | Grupo: <strong>[Tu Grupo]</strong> | Programación B5B</p>
         </div>
     </footer>
 
-    <!-- LÓGICA DE SUPABASE (AUTH + BASE DE DATOS + RLS) -->
+    <!-- Script para simulación visual de vista previa -->
     <script>
-        // REEMPLAZA ESTOS DOS VALORES CON LOS DE TU PROYECTO EN SUPABASE (Project Settings > API)
-        const SUPABASE_URL = 'PEGA_AQUI_TU_PROJECT_URL';
-        const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_CLAVE_ANON_PUBLIC';
-
-        const clienteSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        // Revisar si ya hay sesión activa al cargar o recargar la página
-        window.addEventListener('DOMContentLoaded', async () => {
-            const { data: { session } } = await clienteSupabase.auth.getSession();
-            actualizarInterfaz(session);
-
-            clienteSupabase.auth.onAuthStateChange((_event, session) => {
-                actualizarInterfaz(session);
-            });
-        });
-
-        function actualizarInterfaz(session) {
-            const panelAuth = document.getElementById('panel-auth');
-            const panelUsuario = document.getElementById('panel-usuario');
-
-            if (session && session.user) {
-                panelAuth.style.display = 'none';
-                panelUsuario.style.display = 'block';
-                document.getElementById('correo-activo').textContent = session.user.email;
-                cargarSolicitudes();
-            } else {
-                panelAuth.style.display = 'block';
-                panelUsuario.style.display = 'none';
-            }
-        }
-
-        async function registrarse() {
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const msg = document.getElementById('mensaje-auth');
-
-            if (!email || password.length < 6) {
-                msg.textContent = '⚠️ Escribe un correo válido y contraseña de al menos 6 caracteres.';
-                return;
-            }
-
-            const { data, error } = await clienteSupabase.auth.signUp({ email, password });
-            if (error) {
-                msg.textContent = '❌ Error al registrar: ' + error.message;
-            } else {
-                msg.textContent = '✅ Cuenta creada. ¡Ya entraste al portal!';
-            }
-        }
-
-        async function iniciarSesion() {
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const msg = document.getElementById('mensaje-auth');
-
-            const { data, error } = await clienteSupabase.auth.signInWithPassword({ email, password });
-            if (error) {
-                msg.textContent = '❌ Correo o contraseña incorrectos.';
-            } else {
-                msg.textContent = '';
-            }
-        }
-
-        async function cerrarSesion() {
-            await clienteSupabase.auth.signOut();
-            document.getElementById('mensaje-auth').textContent = 'Sesión cerrada.';
-        }
-
-        async function guardarSolicitud(event) {
+        function enviarSolicitud(event) {
             event.preventDefault();
-            const msg = document.getElementById('mensaje-guardado');
-            msg.textContent = 'Guardando...';
-
-            const nombre = document.getElementById('input-nombre').value.trim();
-            const nivel = document.getElementById('input-nivel').value;
-            const especie = document.getElementById('input-especie').value;
-            const proposito = document.getElementById('input-proposito').value.trim();
-
-            const { error } = await clienteSupabase
-                .from('adopciones')
-                .insert([{ nombre, nivel, especie, proposito }]);
-
-            if (error) {
-                msg.textContent = '❌ Error al guardar: ' + error.message;
-            } else {
-                msg.textContent = '✅ ¡Solicitud guardada en tu cuenta!';
-                event.target.reset();
-                cargarSolicitudes();
-            }
-        }
-
-        async function cargarSolicitudes() {
-            const contenedor = document.getElementById('lista-solicitudes');
-            const { data, error } = await clienteSupabase
-                .from('adopciones')
-                .select('*')
-                .order('created_at', { ascending: false });
-
-            if (error) {
-                contenedor.innerHTML = '<p style="color:red;">Error al cargar tus registros.</p>';
-                return;
-            }
-
-            if (!data || data.length === 0) {
-                contenedor.innerHTML = '<p style="font-size:0.85rem; color:#6a7d77;">Aún no tienes solicitudes guardadas en esta cuenta.</p>';
-                return;
-            }
-
-            contenedor.innerHTML = data.map(item => `
-                <div class="tarjeta-registro">
-                    <div class="registro-top">
-                        <strong>${item.nombre} (${item.nivel})</strong>
-                        <span class="badge-estado">${item.estado}</span>
-                    </div>
-                    <p><strong>Especie:</strong> ${item.especie}</p>
-                    <p>${item.proposito}</p>
-                </div>
-            `).join('');
+            document.getElementById('mensaje-exito').style.display = 'block';
         }
     </script>
 
