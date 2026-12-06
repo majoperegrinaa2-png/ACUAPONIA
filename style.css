@@ -1,159 +1,62 @@
-/* === ESTILOS DEL PORTAL DEL ADOPTANTE Y MODAL === */
-.caja-portal {
-  background: #ffffff;
-  color: #1f2937;
-  max-width: 540px;
-  margin: 25px auto 0;
-  padding: 25px;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-  text-align: left;
-}
-
-.oculto {
-  display: none !important;
-}
-
-.tabs-auth {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.tab-btn {
-  flex: 1;
-  padding: 10px;
-  border: 1px solid #cbd5e1;
-  background: #f1f5f9;
-  color: #334155;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.tab-btn.activo {
-  background: #2e7d32;
-  color: #ffffff;
-  border-color: #2e7d32;
-}
-
-.caja-portal label {
-  display: block;
-  font-weight: 600;
-  margin-top: 12px;
-  margin-bottom: 4px;
-}
-
-.caja-portal input,
-.caja-portal select,
-.caja-portal textarea {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 15px;
-  box-sizing: border-box;
-}
-
-.caja-portal button[type="submit"] {
-  width: 100%;
-  margin-top: 16px;
-}
-
-.barra-usuario {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  background: #f0fdf4;
-  padding: 10px 14px;
-  border-radius: 8px;
-  margin-bottom: 18px;
-  font-size: 14px;
+/* Estilos Tarea 6: Portal del Adoptante con Supabase */
+.botones-auth {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
 }
 
 .btn-secundario {
-  background: #e2e8f0;
-  color: #1e293b;
-  border: none;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
+    background-color: #EAF3F8;
+    color: #173F35;
+    padding: 12px 22px;
+    border-radius: 25px;
+    border: 1px solid #7ba7bc;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.barra-sesion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #EAF3F8;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.btn-salir {
+    background: #ffffff;
+    border: 1px solid #cbd5d1;
+    color: #173F35;
+    padding: 5px 12px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
 }
 
 .mensaje-estado {
-  margin-top: 12px;
-  font-weight: 600;
-  font-size: 14px;
+    margin-top: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #173F35;
 }
 
-.mensaje-estado.exito {
-  color: #15803d;
+.tarjeta-registro {
+    background: #FAF8F3;
+    border: 1px solid #e4e0d5;
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 0.88rem;
 }
 
-.mensaje-estado.error {
-  color: #b91c1c;
-}
-
-.divisor {
-  border: 0;
-  border-top: 1px solid #e2e8f0;
-  margin: 22px 0;
-}
-
-.item-adopcion {
-  background: #f8fafc;
-  border-left: 4px solid #2e7d32;
-  padding: 12px;
-  border-radius: 6px;
-  margin-bottom: 10px;
-}
-
-.texto-tenue {
-  color: #64748b;
-  font-size: 14px;
-}
-
-/* Modal de comprobante */
-.modal-fondo {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 999;
-}
-
-.modal-caja {
-  background: #ffffff;
-  color: #1f2937;
-  max-width: 440px;
-  width: 100%;
-  padding: 24px;
-  border-radius: 12px;
-  text-align: left;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
-}
-
-.resumen-comprobante {
-  background: #f0fdf4;
-  padding: 12px;
-  border-radius: 8px;
-  margin: 14px 0;
-  font-size: 14px;
-}
-
-.acciones-modal {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.acciones-modal .btn-verde {
-  text-decoration: none;
-  text-align: center;
-  flex: 1;
+.registro-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
 }
