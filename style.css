@@ -448,7 +448,7 @@ h2 {
     border-radius: 8px;
 }
 
-/* Estilos Tarea 5: Vista previa y función en desarrollo */
+/* Estilos Portal del Adoptante */
 .banner-desarrollo {
     background-color: #fff6db;
     border: 1px solid #e6c665;
@@ -493,52 +493,4 @@ h2 {
 
 .badge-estado {
     background-color: #d8ecf5;
-    color: #173F35;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 12px;
-}
-
-.separador-form {
-    border: none;
-    border-top: 1px solid #e4e0d5;
-    margin: 18px 0;
-}
-
-/* Pie de página */
-footer {
-    background-color: #112e27;
-    color: #d6e6e1;
-    text-align: center;
-    padding: 32px 20px;
-    font-size: 0.9rem;
-}
-
-/* DISEÑO RESPONSIVO (Computadora y Celular) */
-@media (max-width: 768px) {
-    .contenedor-nav,
-    .hero-grid,
-    .dos-columnas,
-    .encabezado-seccion,
-    .pasos-grid,
-    .tarjetas-dobles,
-    .banner-compromiso,
-    .adopcion-grid {
-        flex-direction: column;
-    }
-
-    .menu {
-        margin-top: 12px;
-        gap: 14px;
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-
-    .hero-texto h1 {
-        font-size: 2.1rem;
-    }
-
-    .banner-compromiso {
-        padding: 28px 20px;
-    }
-}
+    color
