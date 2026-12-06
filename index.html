@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ACUAPONIA | Vida y Sustentabilidad</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -159,7 +160,7 @@
         </div>
     </section>
 
-    <!-- BANNER VERDE OSCURO + SECCIÓN ADOPTA UN PEZ (TAREA 5: VISTA PREVIA) -->
+    <!-- BANNER VERDE OSCURO + SECCIÓN ADOPTA UN PEZ (CONECTADA A SUPABASE) -->
     <section id="adopta" class="seccion fondo-crema">
         <div class="contenedor">
             <!-- Tarjeta verde oscuro -->
@@ -187,7 +188,7 @@
                 </div>
             </div>
 
-            <!-- Formulario de interés con vista previa Tarea 5 -->
+            <!-- Formulario de interés conectado a Supabase -->
             <div id="formulario-adopcion" class="adopcion-grid">
                 <div class="adopcion-info">
                     <span class="etiqueta">ADOPTA UN PEZ</span>
@@ -202,56 +203,93 @@
                 </div>
 
                 <div class="formulario-card">
-                    <div class="banner-desarrollo">
-                        🚧 <strong>Función en desarrollo:</strong> Próximamente podrás crear tu cuenta con Supabase Auth para guardar y consultar el estado de tu adopción. (Por ahora esta es una vista previa y no almacena datos).
+                    <!-- Portal del Adoptante: Login / Registro -->
+                    <div id="portal-auth" class="vista-previa-cuenta">
+                        <h4>Portal del Adoptante</h4>
+                        <p>Inicia sesión o crea tu cuenta para enviar y consultar tu solicitud de adopción:</p>
+
+                        <div class="tabs-auth">
+                            <button type="button" id="tab-login" class="tab-auth activo" onclick="cambiarModoAuth('login')">Iniciar sesión</button>
+                            <button type="button" id="tab-registro" class="tab-auth" onclick="cambiarModoAuth('registro')">Crear cuenta</button>
+                        </div>
+
+                        <form id="form-auth" onsubmit="manejarAuth(event)">
+                            <label>Correo electrónico *</label>
+                            <input type="email" id="auth-email" placeholder="nombre@correo.edu.mx" required>
+
+                            <label>Contraseña (mínimo 6 caracteres) *</label>
+                            <input type="password" id="auth-password" minlength="6" placeholder="••••••" required>
+
+                            <button type="submit" id="btn-auth" class="btn-verde">Entrar al Portal →</button>
+                            <p id="msg-auth" class="msg-sistema"></p>
+                        </form>
                     </div>
 
-                    <!-- Vista previa de inicio de sesión / estado -->
-                    <div class="vista-previa-cuenta">
-                        <h4>Vista previa: Portal del Adoptante</h4>
-                        <p>Cuando esta función esté activa, aquí podrás iniciar sesión con tu correo para ver tu solicitud:</p>
-                        <div class="estado-ejemplo">
-                            <span>👤 Usuario: <em>estudiante@correo.edu.mx</em></span>
-                            <span class="badge-estado">Estado: En revisión</span>
+                    <!-- Portal del Adoptante: Sesión Activa + Formulario Real -->
+                    <div id="portal-activo" style="display: none;">
+                        <div class="vista-previa-cuenta">
+                            <div class="estado-ejemplo">
+                                <span>👤 Usuario: <strong id="usuario-correo"></strong></span>
+                                <button type="button" class="btn-cerrar-sesion" onclick="cerrarSesion()">Cerrar sesión</button>
+                            </div>
+                        </div>
+
+                        <hr class="separador-form">
+
+                        <form id="form-adopcion" onsubmit="enviarSolicitud(event)">
+                            <h3>Formulario de interés</h3>
+                            <label>Nombre completo *</label>
+                            <input type="text" id="campo-nombre" placeholder="Escribe tu nombre completo" required>
+
+                            <label>Nivel educativo *</label>
+                            <select id="campo-nivel" required>
+                                <option value="">Selecciona tu nivel educativo</option>
+                                <option value="Kínder">Kínder</option>
+                                <option value="Primaria">Primaria</option>
+                                <option value="Secundaria">Secundaria</option>
+                                <option value="Bachillerato">Bachillerato</option>
+                            </select>
+
+                            <label>Especie de preferencia (Opcional)</label>
+                            <select id="campo-especie">
+                                <option value="Sin preferencia">Sin preferencia</option>
+                                <option value="Pez Cebra">Pez Cebra</option>
+                                <option value="Pez Guppy">Pez Guppy</option>
+                            </select>
+
+                            <label>Propósito de adopción *</label>
+                            <textarea id="campo-proposito" rows="3" placeholder="Cuéntanos por qué quieres adoptar un pez y cómo planeas cuidarlo" required></textarea>
+
+                            <button type="submit" id="btn-enviar" class="btn-verde">Enviar solicitud →</button>
+                            <p id="mensaje-exito" class="msg-sistema"></p>
+                        </form>
+
+                        <hr class="separador-form">
+
+                        <div class="vista-previa-cuenta">
+                            <h4>Mis solicitudes enviadas</h4>
+                            <div id="lista-solicitudes">
+                                <p>Cargando tus solicitudes...</p>
+                            </div>
                         </div>
                     </div>
-
-                    <hr class="separador-form">
-
-                    <form onsubmit="enviarSolicitud(event)">
-                        <h3>Formulario de interés (Vista previa)</h3>
-                        <label>Nombre completo *</label>
-                        <input type="text" placeholder="Escribe tu nombre completo" required>
-
-                        <label>Correo electrónico *</label>
-                        <input type="email" placeholder="nombre@correo.edu.mx" required>
-
-                        <label>Nivel educativo *</label>
-                        <select required>
-                            <option value="">Selecciona tu nivel educativo</option>
-                            <option value="Kínder">Kínder</option>
-                            <option value="Primaria">Primaria</option>
-                            <option value="Secundaria">Secundaria</option>
-                            <option value="Bachillerato">Bachillerato</option>
-                        </select>
-
-                        <label>Especie de preferencia (Opcional)</label>
-                        <select>
-                            <option value="">Sin preferencia</option>
-                            <option value="Pez Cebra">Pez Cebra</option>
-                            <option value="Pez Guppy">Pez Guppy</option>
-                        </select>
-
-                        <label>Propósito de adopción *</label>
-                        <textarea rows="3" placeholder="Cuéntanos por qué quieres adoptar un pez y cómo planeas cuidarlo" required></textarea>
-
-                        <button type="submit" class="btn-verde">Simular envío (Vista previa) →</button>
-                        <p id="mensaje-exito" class="mensaje-oculto">ℹ️ Vista previa: En la siguiente etapa estos datos se guardarán en tu cuenta.</p>
-                    </form>
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- MODAL DE COMPROBANTE -->
+    <div id="modal-comprobante" class="modal-comprobante" style="display: none;">
+        <div class="modal-contenido">
+            <h3>✅ Solicitud registrada</h3>
+            <p>Tu solicitud de adopción se guardó correctamente en nuestra base de datos.</p>
+            <div id="detalle-comprobante" class="detalle-box"></div>
+            <div class="modal-botones">
+                <a id="link-correo-escolar" href="#" class="btn-verde">Enviar aviso por correo</a>
+                <button type="button" class="btn-cerrar-sesion" onclick="cerrarModal()">Cerrar</button>
+            </div>
+        </div>
+    </div>
 
     <!-- PIE DE PÁGINA -->
     <footer>
@@ -261,12 +299,192 @@
         </div>
     </footer>
 
-    <!-- Script para simulación visual de vista previa -->
+    <!-- Conexión real con Supabase -->
     <script>
-        function enviarSolicitud(event) {
-            event.preventDefault();
-            document.getElementById('mensaje-exito').style.display = 'block';
+        const SUPABASE_URL = "https://xlohpxslsbvflmyzgtkc.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_N99g7nAtQJ8nr9BxjyTG9A_R7n4idE6";
+        const CORREO_ESCOLAR = "maria.peregrina@andrewbell.edu.mx";
+
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let modoActual = "login";
+        let sesionUsuario = null;
+
+        function cambiarModoAuth(modo) {
+            modoActual = modo;
+            document.getElementById("tab-login").classList.toggle("activo", modo === "login");
+            document.getElementById("tab-registro").classList.toggle("activo", modo === "registro");
+            document.getElementById("btn-auth").textContent =
+                modo === "login" ? "Entrar al Portal →" : "Crear cuenta y entrar →";
+            mostrarTexto("msg-auth", "", "");
         }
+
+        function mostrarTexto(id, texto, clase) {
+            const el = document.getElementById(id);
+            el.textContent = texto;
+            el.className = "msg-sistema " + clase;
+        }
+
+        async function revisarSesion() {
+            const { data: { session } } = await sb.auth.getSession();
+            actualizarVista(session ? session.user : null);
+        }
+
+        function actualizarVista(user) {
+            sesionUsuario = user;
+            const boxAuth = document.getElementById("portal-auth");
+            const boxActivo = document.getElementById("portal-activo");
+
+            if (user) {
+                boxAuth.style.display = "none";
+                boxActivo.style.display = "block";
+                document.getElementById("usuario-correo").textContent = user.email;
+                cargarSolicitudes();
+            } else {
+                boxAuth.style.display = "block";
+                boxActivo.style.display = "none";
+            }
+        }
+
+        async function manejarAuth(event) {
+            event.preventDefault();
+            const email = document.getElementById("auth-email").value.trim();
+            const password = document.getElementById("auth-password").value;
+            const btn = document.getElementById("btn-auth");
+
+            btn.disabled = true;
+            mostrarTexto("msg-auth", "Conectando...", "");
+
+            if (modoActual === "registro") {
+                const { data, error } = await sb.auth.signUp({ email, password });
+                btn.disabled = false;
+                if (error) {
+                    mostrarTexto("msg-auth", "Error: " + error.message, "error");
+                    return;
+                }
+                if (data.session) {
+                    actualizarVista(data.user);
+                } else {
+                    mostrarTexto("msg-auth", "Cuenta creada. Ahora inicia sesión.", "ok");
+                    cambiarModoAuth("login");
+                }
+            } else {
+                const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                btn.disabled = false;
+                if (error) {
+                    mostrarTexto("msg-auth", "Error: " + error.message, "error");
+                    return;
+                }
+                mostrarTexto("msg-auth", "", "");
+                actualizarVista(data.user);
+            }
+        }
+
+        async function cerrarSesion() {
+            await sb.auth.signOut();
+            actualizarVista(null);
+        }
+
+        async function enviarSolicitud(event) {
+            event.preventDefault();
+            if (!sesionUsuario) return;
+
+            const nombre = document.getElementById("campo-nombre").value.trim();
+            const nivel = document.getElementById("campo-nivel").value;
+            const especie = document.getElementById("campo-especie").value;
+            const proposito = document.getElementById("campo-proposito").value.trim();
+            const btn = document.getElementById("btn-enviar");
+
+            btn.disabled = true;
+            mostrarTexto("mensaje-exito", "Guardando solicitud...", "");
+
+            const { error } = await sb
+                .from("adopciones")
+                .insert([{
+                    user_id: sesionUsuario.id,
+                    correo: sesionUsuario.email,
+                    nombre_completo: nombre,
+                    nivel_educativo: nivel,
+                    especie: especie,
+                    proposito: proposito
+                }]);
+
+            btn.disabled = false;
+
+            if (error) {
+                mostrarTexto("mensaje-exito", "No se pudo guardar: " + error.message, "error");
+                return;
+            }
+
+            mostrarTexto("mensaje-exito", "✅ ¡Tu solicitud fue enviada y guardada!", "ok");
+            document.getElementById("form-adopcion").reset();
+            cargarSolicitudes();
+            abrirModal({ nombre, nivel, especie, proposito, correo: sesionUsuario.email });
+        }
+
+        async function cargarSolicitudes() {
+            const lista = document.getElementById("lista-solicitudes");
+            lista.innerHTML = "<p>Cargando tus solicitudes...</p>";
+
+            const { data, error } = await sb
+                .from("adopciones")
+                .select("*")
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                lista.innerHTML = "<p>Error al cargar: " + error.message + "</p>";
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                lista.innerHTML = "<p>Aún no has enviado ninguna solicitud.</p>";
+                return;
+            }
+
+            lista.innerHTML = data.map(item => `
+                <div class="estado-ejemplo" style="margin-bottom: 10px; flex-direction: column; align-items: flex-start; gap: 4px;">
+                    <div style="display: flex; justify-content: space-between; width: 100%;">
+                        <strong>🐟 ${escapar(item.especie || "Sin preferencia")}</strong>
+                        <span class="badge-estado">Estado: En revisión</span>
+                    </div>
+                    <small><strong>Nombre:</strong> ${escapar(item.nombre_completo)} (${escapar(item.nivel_educativo)})</small>
+                    <small>${escapar(item.proposito)}</small>
+                </div>
+            `).join("");
+        }
+
+        function abrirModal(datos) {
+            document.getElementById("detalle-comprobante").innerHTML = `
+                <p><strong>Adoptante:</strong> ${escapar(datos.nombre)}</p>
+                <p><strong>Correo:</strong> ${escapar(datos.correo)}</p>
+                <p><strong>Nivel educativo:</strong> ${escapar(datos.nivel)}</p>
+                <p><strong>Especie:</strong> ${escapar(datos.especie)}</p>
+                <p><strong>Propósito:</strong> ${escapar(datos.proposito)}</p>
+            `;
+
+            const asunto = encodeURIComponent("Solicitud de Adopción ACUAPONIA - " + datos.nombre);
+            const cuerpo = encodeURIComponent(
+                `Hola,\n\nNueva solicitud de adopción registrada:\n` +
+                `- Nombre: ${datos.nombre}\n` +
+                `- Correo: ${datos.correo}\n` +
+                `- Nivel educativo: ${datos.nivel}\n` +
+                `- Especie: ${datos.especie}\n` +
+                `- Propósito: ${datos.proposito}`
+            );
+            document.getElementById("link-correo-escolar").href = `mailto:${CORREO_ESCOLAR}?subject=${asunto}&body=${cuerpo}`;
+            document.getElementById("modal-comprobante").style.display = "flex";
+        }
+
+        function cerrarModal() {
+            document.getElementById("modal-comprobante").style.display = "none";
+        }
+
+        function escapar(txt) {
+            const div = document.createElement("div");
+            div.textContent = txt || "";
+            return div.innerHTML;
+        }
+
+        revisarSesion();
     </script>
 
 </body>
