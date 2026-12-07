@@ -169,7 +169,7 @@
                     <span class="etiqueta-clara">ADOPTA UN PEZ</span>
                     <h2>Un nuevo hogar empieza con un compromiso.</h2>
                     <p>Adoptar es cuidar durante toda su vida. Antes de dar el paso, conversa con el equipo docente y tu familia sobre las necesidades del pez y la posibilidad de recibirlo.</p>
-                    <a href="#formulario-adopcion" class="btn-crema">Quiero informarme ↓</a>
+                    <a href="#portal-acceso" class="btn-crema">Registrarme para adoptar ↓</a>
                 </div>
                 <div class="banner-der">
                     <h3>Antes de decir «sí»</h3>
@@ -188,8 +188,58 @@
                 </div>
             </div>
 
-            <!-- Formulario directo conectado a Supabase + Notificación al correo -->
-            <div id="formulario-adopcion" class="adopcion-grid">
+            <!-- PASO A: PORTAL DE REGISTRO E INICIO DE SESIÓN -->
+            <div id="portal-acceso" class="formulario-card" style="margin-bottom: 32px;">
+                <!-- Vista cuando NO ha iniciado sesión -->
+                <div id="vista-login">
+                    <span class="etiqueta">PORTAL DEL ADOPTANTE</span>
+                    <h3 style="margin-top: 6px;">Regístrate o inicia sesión para solicitar tu adopción</h3>
+                    <p style="margin-bottom: 18px; color: #475569;">Crea tu cuenta con correo y contraseña (o entra si ya tienes una) para acceder al formulario de adopción y consultar tus solicitudes.</p>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px;">
+                        <div>
+                            <label>Correo electrónico *</label>
+                            <input type="email" id="auth-email" placeholder="alumno@correo.com">
+                        </div>
+                        <div>
+                            <label>Contraseña (mínimo 6 caracteres) *</label>
+                            <input type="password" id="auth-pass" placeholder="Escribe tu contraseña">
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                        <button type="button" onclick="registrarCuenta()" class="btn-verde" style="width: auto; padding: 12px 24px;">Registrarme</button>
+                        <button type="button" onclick="iniciarSesion()" class="btn-crema" style="border: 2px solid #173F35; color: #173F35; cursor: pointer;">Iniciar sesión</button>
+                    </div>
+                    <div id="auth-mensaje" class="mensaje-oculto"></div>
+                </div>
+
+                <!-- Vista cuando YA inició sesión -->
+                <div id="vista-sesion-activa" style="display: none;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0;">
+                        <div>
+                            <span class="etiqueta">SESIÓN ACTIVA</span>
+                            <h3 style="margin: 4px 0;">¡Hola, <span id="usuario-correo-activo"></span>!</h3>
+                            <p style="margin: 0; color: #475569; font-size: 0.95rem;">Ya puedes contestar el formulario de adopción o revisar tus solicitudes guardadas.</p>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                            <button type="button" onclick="mostrarFormulario()" class="btn-verde" style="width: auto; padding: 12px 22px;">Contestar formulario ↓</button>
+                            <button type="button" onclick="cerrarSesion()" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 12px 18px; border-radius: 999px; font-weight: 600; cursor: pointer;">Cerrar sesión</button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de solicitudes guardadas del usuario (persiste al recargar y cumple RLS) -->
+                    <div style="margin-top: 18px;">
+                        <h4 style="margin-bottom: 10px; color: #173F35;">📋 Mis solicitudes de adopción guardadas</h4>
+                        <div id="lista-mis-solicitudes" style="display: grid; gap: 10px;">
+                            <p style="color: #64748b; font-size: 0.92rem;">Cargando tus solicitudes...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PASO B: FORMULARIO ORIGINAL DE ADOPCIÓN (SE DESBLOQUEA AL PICARLE "CONTESTAR FORMULARIO") -->
+            <div id="formulario-adopcion" class="adopcion-grid" style="display: none;">
                 <div class="adopcion-info">
                     <span class="etiqueta">ADOPTA UN PEZ</span>
                     <h2>Adopta un pez y comparte el cuidado.</h2>
@@ -208,9 +258,6 @@
 
                         <label>Nombre completo *</label>
                         <input type="text" id="campo-nombre" placeholder="Escribe tu nombre completo" required>
-
-                        <label>Correo electrónico *</label>
-                        <input type="email" id="campo-correo" placeholder="nombre@correo.edu.mx" required>
 
                         <label>Nivel educativo *</label>
                         <select id="campo-nivel" required>
@@ -233,7 +280,7 @@
 
                         <button type="submit" id="btn-enviar" class="btn-verde">Enviar solicitud →</button>
 
-                        <!-- Confirmación visible debajo del botón para que el visitante tome captura -->
+                        <!-- Confirmación visible debajo del botón -->
                         <div id="mensaje-exito" class="mensaje-oculto"></div>
                     </form>
                 </div>
@@ -249,19 +296,122 @@
         </div>
     </footer>
 
-    <!-- Conexión directa con Supabase + Notificación al correo institucional -->
+    <!-- Lógica completa: Supabase Auth + RLS + Notificación a tu correo -->
     <script>
         const SUPABASE_URL = "https://xlohpxslsbvflmyzgtkc.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_N99g7nAtQJ8nr9BxjyTG9A_R7n4idE6";
         const CORREO_ESCOLAR = "maria.peregrina@andrewbell.edu.mx";
 
         const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        let usuarioActual = null;
+
+        // Revisa si ya hay una sesión abierta al cargar o recargar la página
+        window.addEventListener("DOMContentLoaded", async () => {
+            const { data } = await sb.auth.getSession();
+            if (data.session) {
+                activarInterfazUsuario(data.session.user);
+            }
+        });
+
+        async function registrarCuenta() {
+            const email = document.getElementById("auth-email").value.trim();
+            const password = document.getElementById("auth-pass").value.trim();
+
+            if (!email || password.length < 6) {
+                mostrarAvisoAuth("⚠️ Escribe un correo válido y una contraseña de al menos 6 caracteres.", true);
+                return;
+            }
+
+            const { data, error } = await sb.auth.signUp({ email, password });
+
+            if (error) {
+                mostrarAvisoAuth("⚠️ Error al registrar: " + error.message, true);
+                return;
+            }
+
+            if (data.session) {
+                activarInterfazUsuario(data.session.user);
+            } else {
+                mostrarAvisoAuth("✅ Cuenta creada. Ahora haz clic en 'Iniciar sesión'.", false);
+            }
+        }
+
+        async function iniciarSesion() {
+            const email = document.getElementById("auth-email").value.trim();
+            const password = document.getElementById("auth-pass").value.trim();
+
+            if (!email || !password) {
+                mostrarAvisoAuth("⚠️ Escribe tu correo y contraseña para entrar.", true);
+                return;
+            }
+
+            const { data, error } = await sb.auth.signInWithPassword({ email, password });
+
+            if (error) {
+                mostrarAvisoAuth("⚠️ Correo o contraseña incorrectos.", true);
+                return;
+            }
+
+            activarInterfazUsuario(data.user);
+        }
+
+        async function cerrarSesion() {
+            await sb.auth.signOut();
+            usuarioActual = null;
+            document.getElementById("vista-sesion-activa").style.display = "none";
+            document.getElementById("formulario-adopcion").style.display = "none";
+            document.getElementById("vista-login").style.display = "block";
+            document.getElementById("auth-pass").value = "";
+            mostrarAvisoAuth("👋 Sesión cerrada correctamente.", false);
+        }
+
+        function activarInterfazUsuario(user) {
+            usuarioActual = user;
+            document.getElementById("vista-login").style.display = "none";
+            document.getElementById("vista-sesion-activa").style.display = "block";
+            document.getElementById("usuario-correo-activo").textContent = user.email;
+            cargarMisSolicitudes();
+        }
+
+        function mostrarFormulario() {
+            const bloqueForm = document.getElementById("formulario-adopcion");
+            bloqueForm.style.display = "grid";
+            bloqueForm.scrollIntoView({ behavior: "smooth" });
+        }
+
+        async function cargarMisSolicitudes() {
+            const contenedor = document.getElementById("lista-mis-solicitudes");
+            const { data, error } = await sb
+                .from("adopciones")
+                .select("*")
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                contenedor.innerHTML = `<p style="color:#991b1b;">Error al cargar tus registros: ${escapar(error.message)}</p>`;
+                return;
+            }
+
+            if (!data || data.length === 0) {
+                contenedor.innerHTML = `<p style="color:#64748b; font-size:0.92rem;">Aún no tienes solicitudes registradas con esta cuenta. Haz clic en <strong>"Contestar formulario ↓"</strong> para enviar la primera.</p>`;
+                return;
+            }
+
+            contenedor.innerHTML = data.map(item => `
+                <div style="background:#f8fafc; border:1px solid #e2e8f0; border-left:4px solid #173F35; border-radius:10px; padding:12px 16px;">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                        <strong>🐠 ${escapar(item.especie)} — ${escapar(item.nombre)}</strong>
+                        <span style="background:#e3f5ee; color:#173F35; padding:2px 10px; border-radius:999px; font-size:0.8rem; font-weight:600;">${escapar(item.estado || "En espera de autorización")}</span>
+                    </div>
+                    <p style="margin:6px 0 0; font-size:0.9rem; color:#475569;"><strong>Nivel:</strong> ${escapar(item.nivel)} | <strong>Propósito:</strong> ${escapar(item.proposito)}</p>
+                </div>
+            `).join("");
+        }
 
         async function enviarSolicitud(event) {
             event.preventDefault();
+            if (!usuarioActual) return;
 
             const nombre = document.getElementById("campo-nombre").value.trim();
-            const correo = document.getElementById("campo-correo").value.trim();
             const nivel = document.getElementById("campo-nivel").value;
             const especie = document.getElementById("campo-especie").value;
             const proposito = document.getElementById("campo-proposito").value.trim();
@@ -271,14 +421,15 @@
             btn.disabled = true;
             btn.textContent = "Enviando solicitud...";
 
-            // 1. Guardar los datos directo en tu tabla adopciones de Supabase
+            // 1. Guardar en Supabase asociado al user_id de quien inició sesión
             const { error } = await sb
                 .from("adopciones")
                 .insert([{
+                    user_id: usuarioActual.id,
                     nombre: nombre,
                     nivel: nivel,
                     especie: especie,
-                    proposito: "Correo: " + correo + " | " + proposito,
+                    proposito: proposito,
                     estado: "En espera de autorización"
                 }]);
 
@@ -289,28 +440,23 @@
                 cajaExito.style.display = "block";
                 cajaExito.style.background = "#fee2e2";
                 cajaExito.style.color = "#991b1b";
-                cajaExito.innerHTML = "⚠️ Hubo un error al guardar: " + escapar(error.message);
+                cajaExito.innerHTML = "⚠️ Error al guardar: " + escapar(error.message);
                 return;
             }
 
-            // 2. Mostrar comprobante directo debajo del formulario para que el visitante tome captura
-            const fecha = new Date().toLocaleDateString("es-MX");
+            // 2. Actualizar al instante la lista de solicitudes de esta cuenta
+            await cargarMisSolicitudes();
+
+            // 3. Mostrar comprobante debajo del botón
             cajaExito.style.display = "block";
             cajaExito.style.background = "#e3f5ee";
             cajaExito.style.color = "#173F35";
             cajaExito.innerHTML = `
-                ✅ <strong>¡Tu solicitud ya se envió correctamente!</strong><br>
-                Tu registro quedó guardado y está <strong>en espera de autorización</strong> por parte del equipo de ACUAPONIA.<br><br>
-                <strong>Resumen (toma captura como comprobante):</strong><br>
-                • <strong>Nombre:</strong> ${escapar(nombre)}<br>
-                • <strong>Correo:</strong> ${escapar(correo)}<br>
-                • <strong>Nivel educativo:</strong> ${escapar(nivel)}<br>
-                • <strong>Especie:</strong> ${escapar(especie)}<br>
-                • <strong>Fecha:</strong> ${fecha}<br>
-                • <strong>Estado:</strong> En espera de autorización
+                ✅ <strong>¡Tu solicitud se guardó y envió correctamente!</strong><br>
+                Ya aparece arriba en tu historial de cuenta (<strong>${escapar(usuarioActual.email)}</strong>) con estado <strong>En espera de autorización</strong>.
             `;
 
-            // 3. Enviar notificación silenciosa por correo institucional (FormSubmit)
+            // 4. Mandarte el correo a maria.peregrina@andrewbell.edu.mx con los datos de quien se registró y contestó
             fetch("https://formsubmit.co/ajax/" + CORREO_ESCOLAR, {
                 method: "POST",
                 headers: {
@@ -318,9 +464,9 @@
                     "Accept": "application/json"
                 },
                 body: JSON.stringify({
-                    _subject: "Nueva solicitud de adopción ACUAPONIA - " + nombre,
+                    _subject: "Nueva adopción ACUAPONIA - " + nombre,
+                    Cuenta_registrada: usuarioActual.email,
                     Nombre_completo: nombre,
-                    Correo_electronico: correo,
                     Nivel_educativo: nivel,
                     Especie_preferencia: especie,
                     Proposito_adopcion: proposito,
@@ -329,6 +475,14 @@
             }).catch(() => {});
 
             document.getElementById("form-adopcion").reset();
+        }
+
+        function mostrarAvisoAuth(texto, esError) {
+            const caja = document.getElementById("auth-mensaje");
+            caja.style.display = "block";
+            caja.style.background = esError ? "#fee2e2" : "#e3f5ee";
+            caja.style.color = esError ? "#991b1b" : "#173F35";
+            caja.textContent = texto;
         }
 
         function escapar(txt) {
