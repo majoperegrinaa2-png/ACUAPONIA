@@ -169,7 +169,7 @@
                     <span class="etiqueta-clara">ADOPTA UN PEZ</span>
                     <h2>Un nuevo hogar empieza con un compromiso.</h2>
                     <p>Adoptar es cuidar durante toda su vida. Antes de dar el paso, conversa con el equipo docente y tu familia sobre las necesidades del pez y la posibilidad de recibirlo.</p>
-                    <a href="#portal-acceso" class="btn-crema">Registrarme para adoptar ↓</a>
+                    <a href="#portal-acceso" class="btn-crema">Ir a mi solicitud ↓</a>
                 </div>
                 <div class="banner-der">
                     <h3>Antes de decir «sí»</h3>
@@ -188,13 +188,13 @@
                 </div>
             </div>
 
-            <!-- PASO 1: PORTAL DE REGISTRO E INICIO DE SESIÓN -->
+            <!-- PORTAL DE ACCESO (SE SALTA SOLO SI YA TIENES SESIÓN GUARDADA) -->
             <div id="portal-acceso" class="formulario-card" style="margin-bottom: 32px;">
-                <!-- Vista cuando NO ha iniciado sesión -->
+                <!-- Vista cuando aún no hay sesión guardada -->
                 <div id="vista-login">
                     <span class="etiqueta">PORTAL DEL ADOPTANTE</span>
-                    <h3 style="margin-top: 6px;">Regístrate o inicia sesión para adoptar</h3>
-                    <p style="margin-bottom: 18px; color: #475569;">Usa un correo con formato real (ejemplo: <strong>cuenta1@gmail.com</strong>) y una contraseña de al menos 6 caracteres.</p>
+                    <h3 style="margin-top: 6px;">Ingresa tu correo y contraseña para abrir el formulario</h3>
+                    <p style="margin-bottom: 18px; color: #475569;">Tu sesión quedará guardada automáticamente en este dispositivo para que no tengas que volver a escribir tu contraseña al recargar.</p>
 
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px;">
                         <div>
@@ -208,24 +208,24 @@
                     </div>
 
                     <div style="display: flex; flex-wrap: wrap; gap: 12px;">
-                        <button type="button" id="btn-registrar" onclick="registrarCuenta()" class="btn-verde" style="width: auto; padding: 12px 24px;">Registrarme</button>
-                        <button type="button" id="btn-entrar" onclick="iniciarSesion()" class="btn-crema" style="border: 2px solid #173F35; color: #173F35; cursor: pointer;">Iniciar sesión</button>
+                        <button type="button" onclick="registrarCuenta()" class="btn-verde" style="width: auto; padding: 12px 24px;">Registrarme</button>
+                        <button type="button" onclick="iniciarSesion()" class="btn-crema" style="border: 2px solid #173F35; color: #173F35; cursor: pointer;">Iniciar sesión</button>
                     </div>
                     <div id="auth-mensaje" style="display: none; margin-top: 14px; padding: 12px 16px; border-radius: 10px; font-weight: 600;"></div>
                 </div>
 
-                <!-- Vista cuando YA inició sesión -->
+                <!-- Vista activa: aparece directo al entrar o recargar si ya habías iniciado sesión -->
                 <div id="vista-sesion-activa" style="display: none;">
                     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0;">
                         <div>
-                            <span class="etiqueta">SESIÓN ACTIVA</span>
-                            <h3 style="margin: 4px 0;">¡Bienvenido(a), <span id="usuario-correo-activo"></span>!</h3>
-                            <p style="margin: 0; color: #475569; font-size: 0.95rem;">Completa el formulario de abajo para enviar tu solicitud de adopción.</p>
+                            <span class="etiqueta">SESIÓN GUARDADA AUTOMÁTICAMENTE</span>
+                            <h3 style="margin: 4px 0;">Sesión iniciada como: <span id="usuario-correo-activo"></span></h3>
+                            <p style="margin: 0; color: #475569; font-size: 0.95rem;">Ya tienes acceso directo al formulario de adopción de abajo y a tu historial privado.</p>
                         </div>
                         <button type="button" onclick="cerrarSesion()" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 12px 20px; border-radius: 999px; font-weight: 600; cursor: pointer;">Cerrar sesión</button>
                     </div>
 
-                    <!-- Lista privada de solicitudes del usuario (se recupera al recargar y cumple RLS) -->
+                    <!-- Lista privada de solicitudes guardadas (persiste al recargar y cumple RLS) -->
                     <div style="margin-top: 18px;">
                         <h4 style="margin-bottom: 10px; color: #173F35;">📋 Mis solicitudes de adopción guardadas</h4>
                         <div id="lista-mis-solicitudes" style="display: grid; gap: 10px;">
@@ -235,7 +235,7 @@
                 </div>
             </div>
 
-            <!-- PASO 2: FORMULARIO ORIGINAL DE ADOPCIÓN (SE ABRE AUTOMÁTICAMENTE AL REGISTRARSE/ENTRAR) -->
+            <!-- FORMULARIO ORIGINAL DE ADOPCIÓN (ABIERTO AUTOMÁTICAMENTE AL TENER SESIÓN) -->
             <div id="formulario-adopcion" class="adopcion-grid" style="display: none;">
                 <div class="adopcion-info">
                     <span class="etiqueta">ADOPTA UN PEZ</span>
@@ -293,19 +293,30 @@
         </div>
     </footer>
 
-    <!-- Lógica completa: Supabase Auth + RLS + Correo de notificación -->
+    <!-- Lógica completa: Auto-sesión guardada + Supabase Auth + RLS + Correo -->
     <script>
         const SUPABASE_URL = "https://xlohpxslsbvflmyzgtkc.supabase.co";
         const SUPABASE_ANON_KEY = "sb_publishable_N99g7nAtQJ8nr9BxjyTG9A_R7n4idE6";
         const CORREO_ESCOLAR = "maria.peregrina@andrewbell.edu.mx";
 
-        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true
+            }
+        });
+
         let usuarioActual = null;
 
-        // Mantiene la sesión activa al recargar la página (F5)
+        // Al entrar o recargar la página, detecta la sesión guardada y abre el formulario directo sin pedir contraseña
         window.addEventListener("DOMContentLoaded", async () => {
+            const correoRecordado = localStorage.getItem("acuaponia_ultimo_correo");
+            if (correoRecordado) {
+                document.getElementById("auth-email").value = correoRecordado;
+            }
+
             const { data } = await sb.auth.getSession();
-            if (data.session) {
+            if (data.session && data.session.user) {
                 activarInterfazUsuario(data.session.user);
             }
         });
@@ -314,7 +325,7 @@
             const email = document.getElementById("auth-email").value.trim().toLowerCase();
             const password = document.getElementById("auth-pass").value.trim();
 
-            if (!email || !email.includes("@") || !email.includes(".")) {
+            if (!email || !email.includes("@")) {
                 mostrarAvisoAuth("⚠️ Escribe un correo válido (ejemplo: prueba1@gmail.com).", true);
                 return;
             }
@@ -323,33 +334,28 @@
                 return;
             }
 
-            mostrarAvisoAuth("⏳ Registrando cuenta...", false);
+            mostrarAvisoAuth("⏳ Creando tu cuenta y abriendo formulario...", false);
             const { data, error } = await sb.auth.signUp({ email, password });
 
             if (error) {
-                // Si el correo ya estaba registrado, intenta iniciar sesión directo
-                if (error.message.toLowerCase().includes("already registered")) {
-                    const loginRetry = await sb.auth.signInWithPassword({ email, password });
-                    if (!loginRetry.error && loginRetry.data.user) {
-                        activarInterfazUsuario(loginRetry.data.user);
-                        return;
-                    }
-                    mostrarAvisoAuth("⚠️ Este correo ya existe, pero la contraseña no coincide.", true);
+                // Si el correo ya existía, inicia sesión directo
+                const loginDirecto = await sb.auth.signInWithPassword({ email, password });
+                if (!loginDirecto.error && loginDirecto.data.user) {
+                    activarInterfazUsuario(loginDirecto.data.user);
                     return;
                 }
-                mostrarAvisoAuth("⚠️ No se pudo registrar (" + error.message + "). Prueba con otro correo como usuario1@gmail.com", true);
+                mostrarAvisoAuth("⚠️ No se pudo entrar: " + error.message, true);
                 return;
             }
 
             if (data.session && data.user) {
                 activarInterfazUsuario(data.user);
             } else {
-                // Intenta iniciar sesión inmediatamente tras el registro
                 const loginAuto = await sb.auth.signInWithPassword({ email, password });
                 if (!loginAuto.error && loginAuto.data.user) {
                     activarInterfazUsuario(loginAuto.data.user);
                 } else {
-                    mostrarAvisoAuth("✅ Cuenta creada. Haz clic en 'Iniciar sesión'.", false);
+                    mostrarAvisoAuth("✅ Cuenta creada. Dale clic en 'Iniciar sesión'.", false);
                 }
             }
         }
@@ -358,16 +364,22 @@
             const email = document.getElementById("auth-email").value.trim().toLowerCase();
             const password = document.getElementById("auth-pass").value.trim();
 
-            if (!email || !password) {
-                mostrarAvisoAuth("⚠️ Escribe tu correo y contraseña para entrar.", true);
+            if (!email || password.length < 6) {
+                mostrarAvisoAuth("⚠️ Escribe tu correo y contraseña (mínimo 6 caracteres).", true);
                 return;
             }
 
-            mostrarAvisoAuth("⏳ Verificando datos...", false);
+            mostrarAvisoAuth("⏳ Entrando...", false);
             const { data, error } = await sb.auth.signInWithPassword({ email, password });
 
             if (error) {
-                mostrarAvisoAuth("⚠️ No se encontró la cuenta o la contraseña está mal. Si es nueva, pícale primero a 'Registrarme'.", true);
+                // Si aún no existía esa cuenta, la registra al instante para no frenar al usuario
+                const registroAuto = await sb.auth.signUp({ email, password });
+                if (!registroAuto.error && registroAuto.data.user) {
+                    activarInterfazUsuario(registroAuto.data.user);
+                    return;
+                }
+                mostrarAvisoAuth("⚠️ Contraseña incorrecta para este correo.", true);
                 return;
             }
 
@@ -382,19 +394,20 @@
             document.getElementById("mensaje-exito").style.display = "none";
             document.getElementById("vista-login").style.display = "block";
             document.getElementById("auth-pass").value = "";
-            mostrarAvisoAuth("👋 Sesión cerrada correctamente.", false);
+            mostrarAvisoAuth("👋 Sesión cerrada. Ahora puedes entrar con otra cuenta para probar RLS.", false);
         }
 
         function activarInterfazUsuario(user) {
             usuarioActual = user;
+            localStorage.setItem("acuaponia_ultimo_correo", user.email);
+
             document.getElementById("auth-mensaje").style.display = "none";
             document.getElementById("vista-login").style.display = "none";
             document.getElementById("vista-sesion-activa").style.display = "block";
             document.getElementById("usuario-correo-activo").textContent = user.email;
 
-            // Muestra automáticamente el formulario original de adopción
-            const bloqueForm = document.getElementById("formulario-adopcion");
-            bloqueForm.style.display = "grid";
+            // Muestra directo el formulario de adopción
+            document.getElementById("formulario-adopcion").style.display = "grid";
 
             cargarMisSolicitudes();
         }
